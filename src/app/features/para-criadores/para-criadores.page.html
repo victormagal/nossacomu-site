@@ -97,7 +97,7 @@
 
     <div class="education-grid">
       @for (course of courses; track course.url) {
-        <article class="education-card">
+        <article class="education-card" [class.education-card--wide]="courses.length === 1">
           <span class="eyebrow">FORMAÇÃO</span>
           <h3>{{ course.title }}</h3>
           <p>Conheça a formação e confira seu programa atual.</p>
