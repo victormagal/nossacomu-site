@@ -109,10 +109,6 @@ export class ForCreatorsPage {
       title: 'Shop Creator',
       url: 'https://hotmart.com/pt-br/marketplace/produtos/certificacao-shop-creator/Y104039560N',
     },
-    {
-      title: 'Live Shop Pro',
-      url: 'https://hotmart.com/pt-br/marketplace/produtos/live-pro-shop/Y104415160H',
-    },
   ];
 
   protected readonly faq: FaqItem[] = [
