@@ -306,6 +306,13 @@
     background-color: var(--color-pink);
     color: var(--color-white);
   }
+
+  // Ocupa 2 colunas no desktop quando há só um curso ao lado do card rosa.
+  &--wide {
+    @include site.md {
+      grid-column: span 2;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
