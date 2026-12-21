@@ -8,7 +8,7 @@
       <ul class="facts" aria-label="Resumo da vaga">
         <li class="fact">
           Atualizada em
-          <time [attr.datetime]="item.modified"><b>{{ formatarData(item.modified) }}</b></time>
+          <time [attr.datetime]="item.updatedAt"><b>{{ formatarData(item.updatedAt) }}</b></time>
         </li>
       </ul>
       <div class="hero-actions">
@@ -17,7 +17,7 @@
     </div>
   </section>
 
-  @if (item.camposDeVaga?.conteudo; as conteudo) {
+  @if (conteudoHtml(); as conteudo) {
     <section class="vaga-content" id="vaga-conteudo" aria-label="Detalhes da vaga">
       <div class="container vaga-layout">
         <div class="prose" [innerHTML]="conteudo"></div>
@@ -29,7 +29,7 @@
             <dl>
               <div>
                 <dt>Atualizada em</dt>
-                <dd><time [attr.datetime]="item.modified">{{ formatarData(item.modified) }}</time></dd>
+                <dd><time [attr.datetime]="item.updatedAt">{{ formatarData(item.updatedAt) }}</time></dd>
               </div>
             </dl>
             <div class="summary-actions">

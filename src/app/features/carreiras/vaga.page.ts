@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { marked } from 'marked';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { formatarDataCard, VagaDetalhe, VagasService } from './vagas.service';
 
@@ -35,4 +36,10 @@ export class VagaPage {
     ),
     { initialValue: undefined },
   );
+
+  // Converte o Markdown do Strapi em HTML. O Angular sanitiza o [innerHTML] ao exibir.
+  protected readonly conteudoHtml = computed(() => {
+    const conteudo = this.vaga()?.conteudo;
+    return conteudo ? (marked.parse(conteudo, { async: false }) as string) : null;
+  });
 }
