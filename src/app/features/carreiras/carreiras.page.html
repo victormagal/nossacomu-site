@@ -55,13 +55,13 @@
             <a class="job-card" [routerLink]="['/carreiras', vaga.slug]">
               <div>
                 <h3>{{ vaga.title }}</h3>
-                @if (vaga.camposDeVaga?.descritivo; as descritivo) {
+                @if (vaga.descritivo; as descritivo) {
                   <p>{{ descritivo }}</p>
                 }
                 <ul class="job-tags">
                   <li class="date">
-                    <time [attr.datetime]="vaga.modified"
-                      >Atualizada em {{ formatarData(vaga.modified) }}</time
+                    <time [attr.datetime]="vaga.updatedAt"
+                      >Atualizada em {{ formatarData(vaga.updatedAt) }}</time
                     >
                   </li>
                 </ul>
