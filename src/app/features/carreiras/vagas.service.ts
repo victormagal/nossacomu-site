@@ -1,53 +1,33 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
-// Endpoint do WPGraphQL no WordPress (o mesmo para dev, homolog e main).
-const WP_GRAPHQL_URL = 'https://admin.nossacomu.com.br/graphql';
+// Vagas publicadas no Strapi. Rascunhos não aparecem sem autenticação.
+const API_VAGAS = `${environment.strapiUrl}/api/vagas`;
 
-const LISTA_VAGAS = `query Vagas {
-  vagas(first: 6, where: { status: PUBLISH }) {
-    nodes {
-      title
-      slug
-      modified
-      camposDeVaga {
-        descritivo
-      }
-    }
-  }
-}`;
+const CAMPOS_LISTA = ['title', 'slug', 'descritivo', 'updatedAt'];
+const CAMPOS_DETALHE = [...CAMPOS_LISTA, 'conteudo'];
 
 export interface Vaga {
   title: string;
   slug: string;
-  /** Data da última atualização, no formato ISO do WordPress. */
-  modified: string;
-  camposDeVaga: { descritivo: string | null } | null;
+  descritivo: string | null;
+  /** Data da última atualização, no formato ISO do Strapi. */
+  updatedAt: string;
 }
 
-const DETALHE_VAGA = `query VagaPorSlug($slug: ID!) {
-  vaga(id: $slug, idType: SLUG) {
-    title
-    slug
-    modified
-    camposDeVaga {
-      descritivo
-      conteudo
-    }
-  }
-}`;
-
-export interface VagaDetalhe extends Omit<Vaga, 'camposDeVaga'> {
-  camposDeVaga: { descritivo: string | null; conteudo: string | null } | null;
+export interface VagaDetalhe extends Vaga {
+  /** Conteúdo em Markdown (campo rich text do Strapi). */
+  conteudo: string | null;
 }
 
-interface VagaResponse {
-  data: { vaga: VagaDetalhe | null };
+interface ColecaoResponse<T> {
+  data: T[];
 }
 
-interface VagasResponse {
-  data: { vagas: { nodes: Vaga[] } };
+function comCampos(params: HttpParams, campos: string[]): HttpParams {
+  return campos.reduce((acc, campo, i) => acc.set(`fields[${i}]`, campo), params);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -56,21 +36,27 @@ export class VagasService {
 
   /** Uma vaga pelo slug, ou `null` se não existir ou não estiver publicada. */
   buscarPorSlug(slug: string): Observable<VagaDetalhe | null> {
-    const params = new HttpParams().set('query', DETALHE_VAGA).set('variables', JSON.stringify({ slug }));
+    const params = comCampos(
+      new HttpParams().set('filters[slug][$eq]', slug).set('pagination[pageSize]', '1'),
+      CAMPOS_DETALHE,
+    );
     return this.http
-      .get<VagaResponse>(WP_GRAPHQL_URL, { params })
-      .pipe(map((response) => response.data.vaga));
+      .get<ColecaoResponse<VagaDetalhe>>(API_VAGAS, { params })
+      .pipe(map((response) => response.data[0] ?? null));
   }
 
   /**
-   * Vagas publicadas. Usa GET (e não POST) para que o HTTP transfer cache do Angular
-   * reaproveite, no navegador, a resposta já buscada durante o build.
+   * Vagas publicadas, da mais recente para a mais antiga. Usa GET (e não POST) para que
+   * o HTTP transfer cache do Angular reaproveite, no navegador, a resposta do build.
    */
   listar(): Observable<Vaga[]> {
-    const params = new HttpParams({ fromObject: { query: LISTA_VAGAS } });
+    const params = comCampos(
+      new HttpParams().set('sort', 'updatedAt:desc').set('pagination[pageSize]', '6'),
+      CAMPOS_LISTA,
+    );
     return this.http
-      .get<VagasResponse>(WP_GRAPHQL_URL, { params })
-      .pipe(map((response) => response.data.vagas.nodes));
+      .get<ColecaoResponse<Vaga>>(API_VAGAS, { params })
+      .pipe(map((response) => response.data));
   }
 }
 
